@@ -1,0 +1,112 @@
+import random
+import tkinter as tk
+from tkinter import messagebox
+
+# ---------------- GAME LOGIC ----------------
+def choose():
+    words = ["parrot", "apple", "rainbow", "science", "place"]
+    return random.choice(words)
+
+def jumble(word):
+    return "".join(random.sample(word, len(word)))
+
+# ---------------- UI LOGIC ----------------
+picked_word = ""
+jumbled_word = ""
+turn = 0
+ps1 = 0
+ps2 = 0
+
+def start_game():
+    global pl1, pl2
+    pl1 = player1_entry.get()
+    pl2 = player2_entry.get()
+
+    if not pl1 or not pl2:
+        messagebox.showwarning("Error", "Enter both player names")
+        return
+
+    start_btn.config(state="disabled")
+    next_turn()
+
+def next_turn():
+    global picked_word, jumbled_word
+
+    picked_word = choose()
+    jumbled_word = jumble(picked_word)
+
+    jumble_label.config(text=jumbled_word)
+    guess_entry.delete(0, tk.END)
+
+    if turn % 2 == 0:
+        turn_label.config(text=f"{pl1}'s Turn")
+    else:
+        turn_label.config(text=f"{pl2}'s Turn")
+
+def check_guess():
+    global ps1, ps2, turn
+
+    guess = guess_entry.get().lower()
+
+    if turn % 2 == 0:
+        if guess == picked_word:
+            ps1 += 1
+            result_label.config(text="Correct Guess!")
+        else:
+            result_label.config(text="Wrong Guess!")
+    else:
+        if guess == picked_word:
+            ps2 += 1
+            result_label.config(text="Correct Guess!")
+        else:
+            result_label.config(text="Wrong Guess!")
+
+    score_label.config(text=f"{pl1}: {ps1}   |   {pl2}: {ps2}")
+    turn += 1
+    next_turn()
+
+def exit_game():
+    messagebox.showinfo(
+        "Final Score",
+        f"{pl1}: {ps1}\n{pl2}: {ps2}"
+    )
+    root.destroy()
+
+# ---------------- UI SETUP ----------------
+root = tk.Tk()
+root.title("Guess The Word Game")
+root.geometry("400x400")
+
+tk.Label(root, text="Guess The Word Game", font=("Arial", 16)).pack(pady=10)
+
+tk.Label(root, text="Player 1 Name").pack()
+player1_entry = tk.Entry(root)
+player1_entry.pack()
+
+tk.Label(root, text="Player 2 Name").pack()
+player2_entry = tk.Entry(root)
+player2_entry.pack()
+
+start_btn = tk.Button(root, text="Start Game", command=start_game)
+start_btn.pack(pady=10)
+
+turn_label = tk.Label(root, font=("Arial", 12))
+turn_label.pack(pady=5)
+
+jumble_label = tk.Label(root, font=("Arial", 18))
+jumble_label.pack(pady=10)
+
+guess_entry = tk.Entry(root, font=("Arial", 14))
+guess_entry.pack()
+
+tk.Button(root, text="Submit Guess", command=check_guess).pack(pady=5)
+
+result_label = tk.Label(root)
+result_label.pack(pady=5)
+
+score_label = tk.Label(root, text="Score: 0 | 0", font=("Arial", 12))
+score_label.pack(pady=10)
+
+tk.Button(root, text="Exit Game", command=exit_game).pack(pady=10)
+
+root.mainloop()
